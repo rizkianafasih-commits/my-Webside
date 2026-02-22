@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The AI Revolution | AI, AGI, ASI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <style>
+    :root {
+      --bg-1: #050711;
+      --bg-2: #090f1f;
+      --surface: rgba(10, 20, 42, 0.45);
+      --surface-strong: rgba(12, 24, 52, 0.72);
+      --text: #eaf1ff;
+      --muted: #9ab3d9;
+      --accent-cyan: #00d8ff;
+      --accent-blue: #4f7bff;
+      --accent-violet: #8a5cff;
+      --line: rgba(125, 182, 255, 0.22);
+      --glow: 0 0 24px rgba(0, 216, 255, 0.35);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(79, 123, 255, 0.22), transparent 35%),
+        radial-gradient(circle at 90% 20%, rgba(0, 216, 255, 0.2), transparent 28%),
+        linear-gradient(145deg, var(--bg-1), var(--bg-2));
+      overflow-x: hidden;
+    }
+
+    #network-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at center, #fff 20%, transparent 85%);
+      pointer-events: none;
+    }
+
+    .container {
+      width: min(1120px, 92vw);
+      margin: 0 auto;
+    }
+
+    section {
+      padding: 92px 0;
+      position: relative;
+    }
+
+    .glass {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.025), 0 18px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      color: var(--accent-cyan);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 {
+      line-height: 1.1;
+    }
+
+    h1 {
+      font-family: "Orbitron", sans-serif;
+      font-size: clamp(2rem, 7vw, 5rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      font-family: "Orbitron", sans-serif;
+      font-size: clamp(1.7rem, 4.1vw, 3.2rem);
+      margin-bottom: 14px;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 1rem;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding-top: 72px;
+    }
+
+    .hero-card {
+      max-width: 900px;
+      padding: clamp(28px, 4vw, 54px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: -35%;
+      background: conic-gradient(from 120deg, transparent, rgba(0, 216, 255, 0.25), transparent 55%);
+      animation: spin 11s linear infinite;
+      z-index: -1;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .hero p {
+      width: min(660px, 95%);
+      margin: 24px auto 36px;
+      font-size: clamp(1rem, 2.1vw, 1.2rem);
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(0, 216, 255, 0.45);
+      border-radius: 999px;
+      color: var(--text);
+      background: linear-gradient(120deg, rgba(0, 216, 255, 0.14), rgba(79, 123, 255, 0.18));
+      padding: 14px 26px;
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: var(--glow);
+    }
+
+    .cta:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 0 30px rgba(79, 123, 255, 0.55);
+    }
+
+    .stats {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .chip {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+      color: #c7daf9;
+      font-size: 0.85rem;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 26px;
+    }
+
+    .card {
+      padding: 24px;
+      position: relative;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset 0 0 20px rgba(0, 216, 255, 0.05);
+    }
+
+    .card:hover {
+      border-color: rgba(0, 216, 255, 0.42);
+      transform: translateY(-6px);
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .icon {
+      width: 38px;
+      height: 38px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: #031729;
+      background: linear-gradient(145deg, var(--accent-cyan), #83efff);
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 216, 255, 0.35);
+    }
+
+    .timeline {
+      margin-top: 28px;
+      position: relative;
+      padding-left: 20px;
+      border-left: 1px solid rgba(0, 216, 255, 0.28);
+    }
+
+    .timeline-item {
+      margin-bottom: 20px;
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 9px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(0, 216, 255, 0.8);
+    }
+
+    .evolution {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .evolution .node {
+      padding: 22px 18px;
+      text-align: center;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--surface-strong);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .evolution .node::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 130%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+      transition: left 0.55s ease;
+    }
+
+    .evolution .node:hover::before {
+      left: 130%;
+    }
+
+    .future-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 26px;
+    }
+
+    .future-item {
+      padding: 22px;
+    }
+
+    .future-item h3 {
+      margin-bottom: 8px;
+      color: #dce7ff;
+    }
+
+    .section-intro {
+      max-width: 720px;
+    }
+
+    .footer {
+      padding: 34px 0 50px;
+      color: #8ea9cf;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .mouse-glow {
+      position: fixed;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(0, 216, 255, 0.17), transparent 60%);
+      transform: translate(-50%, -50%);
+      z-index: -1;
+      transition: opacity 0.2s ease;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+
+    @media (max-width: 980px) {
+      .split,
+      .cards,
+      .future-grid,
+      .evolution {
+        grid-template-columns: 1fr;
+      }
+
+      section {
+        padding: 76px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="network-bg" aria-hidden="true"></canvas>
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <div class="mouse-glow" id="mouseGlow" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="container">
+      <div class="hero-card glass reveal">
+        <span class="section-kicker">Intelligence Evolution / 2026</span>
+        <h1>THE AI REVOLUTION</h1>
+        <p>
+          From narrow intelligence to world-transforming systems, we are entering a new era:
+          AI, AGI, and ASI. Explore how machine cognition is reshaping science, industry, and the
+          future of civilization.
+        </p>
+        <a href="#ai" class="cta">Start Exploration</a>
+        <div class="stats">
+          <span class="chip">Adaptive Models</span>
+          <span class="chip">Autonomous Agents</span>
+          <span class="chip">Human-AI Coevolution</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="ai">
+      <div class="container">
+        <span class="section-kicker reveal">Section 01</span>
+        <div class="section-intro reveal">
+          <h2>What Is AI?</h2>
+          <p>
+            Artificial Intelligence (AI) refers to systems that perform specific cognitive tasks,
+            such as recognizing patterns, generating text, optimizing decisions, and predicting outcomes.
+            Today, AI powers tools used daily by billions of people.
+          </p>
+        </div>
+        <div class="cards">
+          <article class="card glass reveal tilt">
+            <div class="icon">01</div>
+            <h3>Generative AI</h3>
+            <p>Models like ChatGPT create text, code, image prompts, and ideas at high speed.</p>
+          </article>
+          <article class="card glass reveal tilt">
+            <div class="icon">02</div>
+            <h3>Autonomous Mobility</h3>
+            <p>Self-driving systems process visual data and make real-time navigation decisions.</p>
+          </article>
+          <article class="card glass reveal tilt">
+            <div class="icon">03</div>
+            <h3>Recommendation Engines</h3>
+            <p>AI curates content, products, and media by learning behavior and preference patterns.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="agi">
+      <div class="container split">
+        <div class="glass card reveal">
+          <span class="section-kicker">Section 02</span>
+          <h2>AGI: General Intelligence</h2>
+          <p>
+            Artificial General Intelligence (AGI) can transfer knowledge across domains and reason
+            flexibly like a human-level thinker. Unlike narrow AI, AGI is not limited to one task.
+          </p>
+          <div class="timeline">
+            <div class="timeline-item">
+              <h3>Specialized AI</h3>
+              <p>Great at isolated tasks, but dependent on fixed contexts.</p>
+            </div>
+            <div class="timeline-item">
+              <h3>Transitional Agents</h3>
+              <p>Multi-step planning, memory, and collaborative tool use emerge.</p>
+            </div>
+            <div class="timeline-item">
+              <h3>AGI Threshold</h3>
+              <p>Unified reasoning across science, creativity, engineering, and social interaction.</p>
+            </div>
+          </div>
+        </div>
+        <div class="glass card reveal tilt">
+          <span class="section-kicker">Why It Matters</span>
+          <h3 style="margin-bottom: 14px;">AGI could accelerate every field</h3>
+          <p>
+            AGI could become a universal collaborator for medicine, climate modeling, education,
+            materials science, and governance. The challenge is building robust alignment,
+            transparency, and safety mechanisms before capability outpaces control.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="asi">
+      <div class="container">
+        <span class="section-kicker reveal">Section 03</span>
+        <div class="split">
+          <div class="glass card reveal tilt">
+            <h2>ASI: Beyond Human Limits</h2>
+            <p>
+              Artificial Superintelligence (ASI) describes systems that surpass the best human minds
+              in strategy, innovation, and scientific reasoning. ASI may design technologies, institutions,
+              and discoveries beyond current imagination.
+            </p>
+          </div>
+          <div class="glass card reveal">
+            <h3 style="margin-bottom: 12px;">Future Possibilities</h3>
+            <p>1. Rapid breakthroughs in medicine and longevity</p>
+            <p>2. Global-scale climate and energy optimization</p>
+            <p>3. New forms of governance and economic coordination</p>
+            <p>4. Existential risks if objectives are misaligned</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="timeline">
+      <div class="container">
+        <span class="section-kicker reveal">Section 04</span>
+        <div class="section-intro reveal">
+          <h2>Evolution Timeline</h2>
+          <p>Human cognition extended by machines evolves into synthetic general and super intelligence.</p>
+        </div>
+        <div class="evolution">
+          <div class="node reveal tilt"><h3>Human</h3><p>Biological intelligence</p></div>
+          <div class="node reveal tilt"><h3>AI</h3><p>Narrow task mastery</p></div>
+          <div class="node reveal tilt"><h3>AGI</h3><p>General reasoning</p></div>
+          <div class="node reveal tilt"><h3>ASI</h3><p>Superhuman cognition</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="future">
+      <div class="container">
+        <span class="section-kicker reveal">Section 05</span>
+        <div class="section-intro reveal">
+          <h2>The Future of Humanity</h2>
+          <p>
+            The AI revolution is not only technical. It is civilizational. The next decade will define
+            how intelligence, values, and power are distributed across society.
+          </p>
+        </div>
+        <div class="future-grid">
+          <article class="future-item glass reveal tilt">
+            <h3>Opportunities</h3>
+            <p>Personalized education, safer infrastructure, scientific acceleration, and economic abundance.</p>
+          </article>
+          <article class="future-item glass reveal tilt">
+            <h3>Risks</h3>
+            <p>Bias, concentration of power, labor disruption, security misuse, and alignment failures.</p>
+          </article>
+          <article class="future-item glass reveal tilt">
+            <h3>Predictions</h3>
+            <p>Human-AI ecosystems, autonomous organizations, and policy-driven safety standards at global scale.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Built for the AI era. Designed as a futuristic educational experience.
+  </footer>
+
+  <script>
+    // Register GSAP plugin for scroll-based reveals.
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Simple neural network canvas animation.
+    const canvas = document.getElementById("network-bg");
+    const ctx = canvas.getContext("2d");
+    const nodes = [];
+    const NODE_COUNT = 80;
+    let w = 0;
+    let h = 0;
+
+    function resizeCanvas() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+
+    function createNodes() {
+      nodes.length = 0;
+      for (let i = 0; i < NODE_COUNT; i += 1) {
+        nodes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 1.8 + 0.8
+        });
+      }
+    }
+
+    function drawNetwork() {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < nodes.length; i += 1) {
+        const a = nodes[i];
+        a.x += a.vx;
+        a.y += a.vy;
+        if (a.x < 0 || a.x > w) a.vx *= -1;
+        if (a.y < 0 || a.y > h) a.vy *= -1;
+
+        for (let j = i + 1; j < nodes.length; j += 1) {
+          const b = nodes[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 120) {
+            ctx.strokeStyle = `rgba(0, 216, 255, ${0.16 - dist / 900})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      nodes.forEach((n) => {
+        ctx.beginPath();
+        ctx.fillStyle = "rgba(145, 230, 255, 0.8)";
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(drawNetwork);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      createNodes();
+    });
+
+    resizeCanvas();
+    createNodes();
+    drawNetwork();
+
+    // Mouse glow follows cursor for immersive interaction.
+    const mouseGlow = document.getElementById("mouseGlow");
+    window.addEventListener("mousemove", (event) => {
+      mouseGlow.style.left = `${event.clientX}px`;
+      mouseGlow.style.top = `${event.clientY}px`;
+      mouseGlow.style.opacity = "1";
+    });
+
+    window.addEventListener("mouseleave", () => {
+      mouseGlow.style.opacity = "0";
+    });
+
+    // Tilt interaction for cards.
+    document.querySelectorAll(".tilt").forEach((el) => {
+      el.addEventListener("mousemove", (event) => {
+        const rect = el.getBoundingClientRect();
+        const px = (event.clientX - rect.left) / rect.width - 0.5;
+        const py = (event.clientY - rect.top) / rect.height - 0.5;
+        el.style.transform = `rotateX(${(-py * 8).toFixed(2)}deg) rotateY(${(px * 10).toFixed(2)}deg) translateY(-5px)`;
+      });
+
+      el.addEventListener("mouseleave", () => {
+        el.style.transform = "rotateX(0deg) rotateY(0deg) translateY(0)";
+      });
+    });
+
+    // Scroll-triggered fade and slide animations.
+    gsap.utils.toArray(".reveal").forEach((el, idx) => {
+      gsap.fromTo(
+        el,
+        { y: 32, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.9,
+          ease: "power3.out",
+          delay: idx * 0.03,
+          scrollTrigger: {
+            trigger: el,
+            start: "top 84%"
+          }
+        }
+      );
+    });
+  </script>
+</body>
+</html>
