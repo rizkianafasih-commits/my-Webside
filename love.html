@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Untuk Kamu</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg1:#0b0f1a;
+  --bg2:#1a0f1f;
+  --accent:#ff4d79;
+  --accent-2:#ff9f7c;
+  --text:#f7f2f8;
+  --muted:#c9b9cf;
+  --card:#121622dd;
+  --shadow:0 20px 60px rgba(0,0,0,0.45);
+  --blur:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body,html{
+  height:100%;
+  font-family:'Poppins',system-ui,sans-serif;
+  color:var(--text);
+  background:radial-gradient(circle at 20% 20%, rgba(255,77,121,0.09), transparent 35%),
+             radial-gradient(circle at 80% 30%, rgba(255,159,124,0.08), transparent 32%),
+             linear-gradient(135deg,var(--bg1),var(--bg2));
+  overflow:hidden;
+}
+#particles{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+}
+.main{
+  position:relative;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  text-align:center;
+  z-index:1;
+}
+.card{
+  width:min(720px,100%);
+  background:var(--card);
+  border:1px solid rgba(255,255,255,0.05);
+  backdrop-filter:blur(var(--blur));
+  box-shadow:var(--shadow);
+  border-radius:28px;
+  padding:40px 32px 36px;
+  transition:transform .6s ease, box-shadow .6s ease;
+}
+.card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 28px 80px rgba(0,0,0,0.55);
+}
+h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(30px,4vw,40px);
+  letter-spacing:0.4px;
+  margin-bottom:14px;
+}
+p{
+  line-height:1.7;
+  color:var(--muted);
+  font-size:clamp(15px,2.6vw,17px);
+}
+.btn{
+  margin-top:28px;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 24px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,0.14);
+  background:linear-gradient(135deg,rgba(255,77,121,0.9),rgba(255,159,124,0.75));
+  color:#fff;
+  font-weight:600;
+  letter-spacing:0.3px;
+  cursor:pointer;
+  transition:transform .3s ease, box-shadow .3s ease, filter .3s ease;
+  box-shadow:0 12px 30px rgba(255,77,121,0.35);
+}
+.btn:hover{
+  transform:translateY(-2px) scale(1.01);
+  box-shadow:0 16px 38px rgba(255,77,121,0.42);
+  filter:saturate(1.05);
+}
+.btn:active{transform:translateY(0)}
+.fade{
+  opacity:0;
+  transform:translateY(10px);
+  transition:opacity .9s ease, transform .9s ease;
+}
+.fade.show{
+  opacity:1;
+  transform:translateY(0);
+}
+.message{
+   display: none;
+}
+.message.show{display:block;}
+.quote{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(22px,3vw,28px);
+  color:#ffe3ec;
+  margin:12px 0 6px;
+}
+.signature{
+  margin-top:18px;
+  font-weight:500;
+  color:rgba(255,255,255,0.86);
+}
+@media (max-width:600px){
+  .card{padding:32px 24px;border-radius:22px;}
+  .btn{width:100%;justify-content:center;}
+}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<div class="main">
+  <div class="card">
+    <div id="intro" class="fade show">
+      <h1>Website ini aku buat khusus untuk kamu ❤️</h1>
+      <p>Setiap detik bersamamu terasa indah. Klik tombol di bawah untuk melihat pesan yang aku simpan khusus malam ini.</p>
+      <button id="openBtn" class="btn">Klik disini</button>
+    </div>
+
+    <div id="message" class="message fade">
+      <div class="quote">"Aku bersyukur bisa kenal kamu, dan aku harap kita selalu bersama."</div>
+      <p>Aku mungkin tidak sempurna, tapi aku selalu ingin membuatmu merasa dicintai, dimengerti, dan aman. Terima kasih sudah memberi warna di setiap hariku.</p>
+      <p class="signature">— Dari aku, yang selalu jatuh cinta padamu.</p>
+      <button id="backBtn" class="btn" style="margin-top:26px;">Kembali ke awal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Particle hearts
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let hearts = [], w, h, lastTime=0;
+
+function resize(){
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function spawnHeart(){
+  const size = Math.random()*12+8;
+  hearts.push({
+    x: Math.random()*w,
+    y: -20,
+    size,
+    speedY: Math.random()*0.8+0.6,
+    drift: (Math.random()-0.5)*0.8,
+    alpha: Math.random()*0.4+0.35
+  });
+}
+function drawHeart(x,y,size,color,alpha){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(-Math.PI/4);
+  ctx.scale(size/20, size/20);
+  ctx.fillStyle = `rgba(${color},${alpha})`;
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  ctx.bezierCurveTo(0,-12, -12,-12, -12,0);
+  ctx.bezierCurveTo(-12,12, 0,18, 0,24);
+  ctx.bezierCurveTo(0,18, 12,12, 12,0);
+  ctx.bezierCurveTo(12,-12, 0,-12, 0,0);
+  ctx.fill();
+  ctx.restore();
+}
+function animate(t){
+  const delta = t - lastTime;
+  lastTime = t;
+  ctx.clearRect(0,0,w,h);
+  if(hearts.length < 80 && Math.random() < 0.6) spawnHeart();
+  hearts.forEach(hc=>{
+    hc.y += hc.speedY * (delta/16);
+    hc.x += hc.drift;
+    hc.alpha -= 0.0009*(delta);
+  });
+  hearts = hearts.filter(hc => hc.y < h+30 && hc.alpha>0);
+  hearts.forEach(hc=> drawHeart(hc.x, hc.y, hc.size, '255,77,121', hc.alpha));
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+// Transitions
+const intro = document.getElementById('intro');
+const message = document.getElementById('message');
+const openBtn = document.getElementById('openBtn');
+const backBtn = document.getElementById('backBtn');
+
+function showMessage(){
+  intro.classList.remove('show');
+  setTimeout(()=>{
+    intro.style.display='none';
+    message.style.display='block';
+    requestAnimationFrame(()=> message.classList.add('show'));
+  }, 300);
+}
+function showIntro(){
+  message.classList.remove('show');
+  setTimeout(()=>{
+    message.style.display='none';
+    intro.style.display='block';
+    requestAnimationFrame(()=> intro.classList.add('show'));
+  }, 300);
+}
+openBtn.addEventListener('click', showMessage);
+backBtn.addEventListener('click', showIntro);
+</script>
+</body>
+</html>
+```
